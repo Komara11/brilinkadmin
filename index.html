@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin BRILink</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0f172a;/* slate-900 */
+      --card:#111827;/* gray-900 */
+      --muted:#94a3b8;/* slate-400 */
+      --txt:#e5e7eb;/* gray-200 */
+      --brand:#2563eb;/* blue-600 */
+      --brand-2:#60a5fa;/* blue-400 */
+      --ok:#22c55e;--warn:#f59e0b;--bad:#ef4444;
+      --radius:16px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family:Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif; color:var(--txt);
+      background:linear-gradient(180deg, #0b1020 0%, #0f172a 60%);
+    }
+    a{color:inherit; text-decoration:none}
+    .container{max-width:1200px; margin:0 auto; padding:24px}
+    /* Auth */
+    .auth-wrap{display:grid; place-items:center; min-height:100vh; padding:24px}
+    .card{background:radial-gradient(1200px 600px at 100% -10%, rgba(37,99,235,.18), transparent 40%), var(--card); border:1px solid rgba(255,255,255,.06); border-radius:var(--radius); box-shadow:0 10px 30px rgba(0,0,0,.3)}
+    .login{width:100%; max-width:420px; padding:28px}
+    .brand{display:flex; align-items:center; gap:12px; margin-bottom:14px}
+    .logo{width:40px; height:40px; border-radius:10px; background:linear-gradient(135deg,var(--brand),var(--brand-2)); display:grid; place-items:center; font-weight:800}
+    .muted{color:var(--muted)}
+    label{display:block; font-size:14px; margin-bottom:6px; color:#cbd5e1}
+    .input{width:100%; background:#0b1222; border:1px solid rgba(255,255,255,.08); color:var(--txt); padding:12px 14px; border-radius:12px; outline:none}
+    .input:focus{border-color:var(--brand)}
+    .btn{appearance:none; border:0; background:linear-gradient(90deg,var(--brand),var(--brand-2)); color:white; padding:12px 16px; border-radius:12px; cursor:pointer; font-weight:600}
+    .btn.secondary{background:#111827; border:1px solid rgba(255,255,255,.12)}
+    .help{font-size:12px}
+    .row{display:grid; gap:14px}
+
+    /* App Shell */
+    .app{display:none; min-height:100vh}
+    .topbar{position:sticky; top:0; z-index:10; background:rgba(15,23,42,.7); backdrop-filter: blur(10px); border-bottom:1px solid rgba(255,255,255,.08)}
+    .topbar .container{display:flex; align-items:center; justify-content:space-between}
+    .nav{display:flex; gap:8px; flex-wrap:wrap}
+    .tab{padding:10px 14px; border-radius:12px; border:1px solid transparent}
+    .tab.active{background:#0b1222; border-color:rgba(255,255,255,.12)}
+
+    /* Layout */
+    .grid{display:grid; gap:16px}
+    @media(min-width:900px){.grid.cols-3{grid-template-columns:repeat(3,1fr)}}
+
+    .stat{padding:18px; border-radius:16px; background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01)); border:1px solid rgba(255,255,255,.08)}
+    .stat .k{font-size:13px; color:var(--muted)}
+    .stat .v{font-size:28px; font-weight:800}
+
+    .section{margin:24px 0}
+    .section h2{margin:0 0 10px; font-size:18px}
+
+    /* Table */
+    .table-wrap{overflow:auto; border-radius:14px; border:1px solid rgba(255,255,255,.08)}
+    table{width:100%; border-collapse:collapse; min-width:680px; background:#0b1222}
+    th, td{padding:12px 14px; border-bottom:1px solid rgba(255,255,255,.06); text-align:left}
+    th{position:sticky; top:0; background:#0e162a; font-weight:600}
+    tr:hover td{background:rgba(255,255,255,.02)}
+    .actions{display:flex; gap:8px}
+    .chip{font-size:12px; padding:4px 8px; border-radius:999px; border:1px solid rgba(255,255,255,.12)}
+
+    /* Toolbar */
+    .toolbar{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+
+    /* Modal */
+    .modal{position:fixed; inset:0; display:none; place-items:center; background:rgba(0,0,0,.6)}
+    .modal.open{display:grid}
+    .modal .card{width:95%; max-width:560px; padding:20px}
+
+    /* Forms */
+    .grid2{display:grid; gap:12px}
+    @media(min-width:720px){.grid2{grid-template-columns:1fr 1fr}}
+
+    /* Footer */
+    .footer{color:var(--muted); text-align:center; padding:24px}
+  </style>
+</head>
+<body>
+  <!-- LOGIN -->
+  <div id="auth" class="auth-wrap">
+    <div class="card login">
+      <div class="brand">
+        <div class="logo">BRI</div>
+        <div>
+          <div style="font-weight:800; letter-spacing:.4px">Admin BRILink</div>
+          <div class="muted" style="font-size:13px">Masuk untuk melanjutkan</div>
+        </div>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <div>
+          <label>Email</label>
+          <input id="email" type="email" class="input" placeholder="admin@brilink.id" />
+        </div>
+        <div>
+          <label>Password</label>
+          <input id="password" type="password" class="input" placeholder="••••••••" />
+        </div>
+        <button id="btnLogin" class="btn">Masuk</button>
+        <div class="help muted">Demo akun: <b>admin@brilink.id</b> / <b>admin123</b></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- APP -->
+  <div id="app" class="app">
+    <header class="topbar">
+      <div class="container">
+        <div class="brand" style="margin:0">
+          <div class="logo" style="width:32px;height:32px;border-radius:8px;font-size:12px">BRI</div>
+          <div>
+            <div style="font-weight:800">Admin BRILink</div>
+            <div class="muted" style="font-size:12px" id="userInfo">—</div>
+          </div>
+        </div>
+        <nav class="nav">
+          <a class="tab active" data-view="dashboard">Dashboard</a>
+          <a class="tab" data-view="nasabah">Nasabah</a>
+          <a class="tab" data-view="transaksi">Transaksi</a>
+          <a class="tab" id="btnExport">Export CSV</a>
+          <a class="tab" id="btnLogout">Keluar</a>
+        </nav>
+      </div>
+    </header>
+
+    <div class="container">
+      <!-- DASHBOARD -->
+      <section id="view-dashboard" class="view">
+        <div class="grid cols-3">
+          <div class="stat"><div class="k">Total Nasabah</div><div class="v" id="statNasabah">0</div></div>
+          <div class="stat"><div class="k">Jumlah Transaksi</div><div class="v" id="statTransaksi">0</div></div>
+          <div class="stat"><div class="k">Total Nominal</div><div class="v" id="statNominal">Rp 0</div></div>
+        </div>
+
+        <div class="section">
+          <h2>Transaksi Terbaru</h2>
+          <div class="table-wrap">
+            <table id="tblRecent">
+              <thead><tr><th>#</th><th>Nasabah</th><th>Jenis</th><th>Jumlah</th><th>Keterangan</th><th>Tanggal</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- NASABAH -->
+      <section id="view-nasabah" class="view" style="display:none">
+        <div class="section">
+          <div class="toolbar">
+            <input id="searchNasabah" class="input" placeholder="Cari nasabah..." style="max-width:280px" />
+            <button class="btn" id="btnAddNasabah">+ Tambah Nasabah</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="tblNasabah">
+            <thead><tr><th>#</th><th>Nama</th><th>NIK</th><th>No HP</th><th>Alamat</th><th>Aksi</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TRANSAKSI -->
+      <section id="view-transaksi" class="view" style="display:none">
+        <div class="section">
+          <div class="toolbar">
+            <select id="filterJenis" class="input" style="max-width:200px">
+              <option value="">Semua Jenis</option>
+              <option>Tarik Tunai</option>
+              <option>Setor Tunai</option>
+              <option>Transfer</option>
+              <option>Bayar Tagihan</option>
+            </select>
+            <input id="searchTransaksi" class="input" placeholder="Cari keterangan..." style="max-width:260px" />
+            <button class="btn" id="btnAddTransaksi">+ Tambah Transaksi</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="tblTransaksi">
+            <thead><tr><th>#</th><th>Nasabah</th><th>Jenis</th><th>Jumlah</th><th>Keterangan</th><th>Tanggal</th><th>Aksi</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <div class="footer">© <span id="year"></span> Admin BRILink – Demo UI (HTML/CSS/JS, LocalStorage)</div>
+  </div>
+
+  <!-- MODAL: NASABAH -->
+  <div id="modalNasabah" class="modal">
+    <div class="card">
+      <h3 style="margin-top:0">Nasabah</h3>
+      <div class="grid2">
+        <div>
+          <label>Nama</label>
+          <input id="f_nama" class="input" />
+        </div>
+        <div>
+          <label>NIK</label>
+          <input id="f_nik" class="input" />
+        </div>
+        <div>
+          <label>No HP</label>
+          <input id="f_hp" class="input" />
+        </div>
+        <div>
+          <label>Alamat</label>
+          <input id="f_alamat" class="input" />
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; margin-top:16px">
+        <button class="btn" id="saveNasabah">Simpan</button>
+        <button class="btn secondary" data-close="modalNasabah">Batal</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: TRANSAKSI -->
+  <div id="modalTransaksi" class="modal">
+    <div class="card">
+      <h3 style="margin-top:0">Transaksi</h3>
+      <div class="grid2">
+        <div>
+          <label>Nasabah</label>
+          <select id="t_customer" class="input"></select>
+        </div>
+        <div>
+          <label>Jenis</label>
+          <select id="t_jenis" class="input">
+            <option>Tarik Tunai</option>
+            <option>Setor Tunai</option>
+            <option>Transfer</option>
+            <option>Bayar Tagihan</option>
+          </select>
+        </div>
+        <div>
+          <label>Jumlah (Rp)</label>
+          <input id="t_jumlah" type="number" min="0" class="input" />
+        </div>
+        <div>
+          <label>Keterangan</label>
+          <input id="t_ket" class="input" />
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; margin-top:16px">
+        <button class="btn" id="saveTransaksi">Simpan</button>
+        <button class="btn secondary" data-close="modalTransaksi">Batal</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ===================== Helper & Storage ===================== */
+    const $ = (sel, p=document) => p.querySelector(sel);
+    const $$ = (sel, p=document) => Array.from(p.querySelectorAll(sel));
+    const fmtRp = n => new Intl.NumberFormat('id-ID', {style:'currency', currency:'IDR', maximumFractionDigits:0}).format(n||0);
+    const nowISO = () => new Date().toISOString();
+
+    const store = {
+      get(k, def){ try{ return JSON.parse(localStorage.getItem(k)) ?? def }catch{ return def } },
+      set(k, v){ localStorage.setItem(k, JSON.stringify(v)) },
+    };
+
+    const DB = {
+      usersKey: 'brilink_users',
+      custKey: 'brilink_customers',
+      trxKey: 'brilink_transactions',
+      bootstrap(){
+        if(!store.get(this.usersKey)){
+          store.set(this.usersKey, [{ id: 1, name: 'Administrator', email:'admin@brilink.id', pass:'admin123' }]);
+        }
+        if(!store.get(this.custKey)){
+          store.set(this.custKey, [
+            {id:1,nama:'Budi Santoso',nik:'3275xxxxxxxx',nohp:'08123456789',alamat:'Bandung',createdAt:nowISO()},
+            {id:2,nama:'Siti Aminah',nik:'3276xxxxxxxx',nohp:'08129876543',alamat:'Jakarta',createdAt:nowISO()},
+          ]);
+        }
+        if(!store.get(this.trxKey)){
+          store.set(this.trxKey, [
+            {id:1,customerId:1,jenis:'Setor Tunai',jumlah:2000000,keterangan:'Setor awal',createdAt:nowISO()},
+            {id:2,customerId:2,jenis:'Transfer',jumlah:500000,keterangan:'Ke BRI',createdAt:nowISO()},
+          ]);
+        }
+      },
+      users(){return store.get(this.usersKey, [])},
+      customers(){return store.get(this.custKey, [])},
+      transactions(){return store.get(this.trxKey, [])},
+      saveCustomers(v){store.set(this.custKey, v)},
+      saveTransactions(v){store.set(this.trxKey, v)},
+    };
+
+    /* ===================== Auth ===================== */
+    const Auth = {
+      login(email, pass){
+        const found = DB.users().find(u => u.email===email && u.pass===pass);
+        if(found){ localStorage.setItem('brilink_session', JSON.stringify({uid:found.id, name:found.name, email:found.email})); return true; }
+        return false;
+      },
+      me(){ return JSON.parse(localStorage.getItem('brilink_session')||'null') },
+      logout(){ localStorage.removeItem('brilink_session') }
+    };
+
+    /* ===================== UI State ===================== */
+    const Views = {
+      show(name){
+        $$('.tab').forEach(t=>t.classList.toggle('active', t.dataset.view===name));
+        $$('.view').forEach(v=> v.style.display = v.id === 'view-'+name ? 'block' : 'none');
+        if(name==='dashboard') renderDashboard();
+        if(name==='nasabah') renderNasabah();
+        if(name==='transaksi') renderTransaksi();
+        history.replaceState(null, '', `#${name}`);
+      }
+    };
+
+    /* ===================== Renderers ===================== */
+    function renderDashboard(){
+      const cust = DB.customers();
+      const trx = DB.transactions();
+      const total = trx.reduce((s,t)=>s + Number(t.jumlah||0), 0);
+      $('#statNasabah').textContent = cust.length;
+      $('#statTransaksi').textContent = trx.length;
+      $('#statNominal').textContent = fmtRp(total);
+
+      const tbody = $('#tblRecent tbody');
+      tbody.innerHTML='';
+      trx.slice().sort((a,b)=> new Date(b.createdAt)-new Date(a.createdAt)).slice(0,8).forEach(t=>{
+        const c = cust.find(x=>x.id===t.customerId);
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${t.id}</td><td>${c?.nama||'-'}</td><td><span class="chip">${t.jenis}</span></td><td>${fmtRp(t.jumlah)}</td><td>${t.keterangan||''}</td><td>${new Date(t.createdAt).toLocaleString('id-ID')}</td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderNasabah(){
+      const q = ($('#searchNasabah').value||'').toLowerCase();
+      const rows = DB.customers().filter(c=> [c.nama,c.nik,c.nohp,c.alamat].join(' ').toLowerCase().includes(q));
+      const tb = $('#tblNasabah tbody'); tb.innerHTML='';
+      rows.sort((a,b)=>b.id-a.id).forEach(c=>{
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${c.id}</td><td>${c.nama}</td><td>${c.nik}</td><td>${c.nohp}</td><td>${c.alamat||''}</td>
+          <td class="actions">
+            <button class="btn secondary" data-edit="${c.id}">Edit</button>
+            <button class="btn" style="background:linear-gradient(90deg,#ef4444,#f97316)" data-del="${c.id}">Hapus</button>
+          </td>`;
+        tb.appendChild(tr);
+      });
+      tb.querySelectorAll('[data-edit]').forEach(b=> b.onclick = ()=> openNasabahModal(Number(b.dataset.edit)) );
+      tb.querySelectorAll('[data-del]').forEach(b=> b.onclick = ()=> delNasabah(Number(b.dataset.del)) );
+    }
+
+    function renderTransaksi(){
+      const jenis = $('#filterJenis').value;
+      const q = ($('#searchTransaksi').value||'').toLowerCase();
+      const cust = DB.customers();
+      let rows = DB.transactions();
+      if(jenis) rows = rows.filter(t=> t.jenis===jenis);
+      if(q) rows = rows.filter(t=> (t.keterangan||'').toLowerCase().includes(q));
+      const tb = $('#tblTransaksi tbody'); tb.innerHTML='';
+      rows.sort((a,b)=>b.id-a.id).forEach(t=>{
+        const c = cust.find(x=>x.id===t.customerId);
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${t.id}</td><td>${c?.nama||'-'}</td><td><span class="chip">${t.jenis}</span></td><td>${fmtRp(t.jumlah)}</td><td>${t.keterangan||''}</td><td>${new Date(t.createdAt).toLocaleString('id-ID')}</td>
+          <td class="actions">
+            <button class="btn secondary" data-edit-trx="${t.id}">Edit</button>
+            <button class="btn" style="background:linear-gradient(90deg,#ef4444,#f97316)" data-del-trx="${t.id}">Hapus</button>
+          </td>`;
+        tb.appendChild(tr);
+      });
+      tb.querySelectorAll('[data-edit-trx]').forEach(b=> b.onclick = ()=> openTransaksiModal(Number(b.dataset.editTrx)) );
+      tb.querySelectorAll('[data-del-trx]').forEach(b=> b.onclick = ()=> delTransaksi(Number(b.dataset.delTrx)) );
+    }
+
+    /* ===================== CRUD: Nasabah ===================== */
+    let editingNasabah = null;
+    function openNasabahModal(id){
+      const data = id? DB.customers().find(c=>c.id===id) : {nama:'',nik:'',nohp:'',alamat:''};
+      editingNasabah = id || null;
+      $('#f_nama').value = data?.nama||'';
+      $('#f_nik').value = data?.nik||'';
+      $('#f_hp').value = data?.nohp||'';
+      $('#f_alamat').value = data?.alamat||'';
+      openModal('modalNasabah');
+    }
+    function delNasabah(id){
+      if(!confirm('Hapus nasabah ini?')) return;
+      const list = DB.customers().filter(c=> c.id!==id);
+      // juga hapus transaksi terkait
+      DB.saveCustomers(list);
+      DB.saveTransactions(DB.transactions().filter(t=> t.customerId!==id));
+      renderNasabah(); renderTransaksi(); renderDashboard();
+    }
+    $('#btnAddNasabah').onclick = ()=> openNasabahModal(null);
+    $('#saveNasabah').onclick = ()=>{
+      const nama=$('#f_nama').value.trim(), nik=$('#f_nik').value.trim(), nohp=$('#f_hp').value.trim(), alamat=$('#f_alamat').value.trim();
+      if(!nama||!nik||!nohp) return alert('Nama, NIK, dan No HP wajib diisi');
+      const list = DB.customers();
+      if(editingNasabah){
+        const idx = list.findIndex(x=>x.id===editingNasabah);
+        list[idx] = {...list[idx], nama, nik, nohp, alamat};
+      } else {
+        const id = (list.at(-1)?.id||0)+1;
+        list.push({id, nama, nik, nohp, alamat, createdAt: nowISO()});
+      }
+      DB.saveCustomers(list);
+      closeModal('modalNasabah'); renderNasabah(); renderDashboard(); populateCustomerSelect();
+    };
+
+    /* ===================== CRUD: Transaksi ===================== */
+    let editingTrx = null;
+    function openTransaksiModal(id){
+      populateCustomerSelect();
+      const data = id? DB.transactions().find(t=>t.id===id) : {customerId:'', jenis:'Tarik Tunai', jumlah:'', keterangan:''};
+      editingTrx = id || null;
+      $('#t_customer').value = data.customerId||'';
+      $('#t_jenis').value = data.jenis||'Tarik Tunai';
+      $('#t_jumlah').value = data.jumlah||'';
+      $('#t_ket').value = data.keterangan||'';
+      openModal('modalTransaksi');
+    }
+    function delTransaksi(id){
+      if(!confirm('Hapus transaksi ini?')) return;
+      DB.saveTransactions(DB.transactions().filter(t=> t.id!==id));
+      renderTransaksi(); renderDashboard();
+    }
+    $('#btnAddTransaksi').onclick = ()=> openTransaksiModal(null);
+    $('#saveTransaksi').onclick = ()=>{
+      const customerId= Number($('#t_customer').value), jenis=$('#t_jenis').value, jumlah= Number($('#t_jumlah').value||0), keterangan=$('#t_ket').value.trim();
+      if(!customerId||!jenis||jumlah<=0) return alert('Lengkapi data transaksi dengan benar');
+      const list = DB.transactions();
+      if(editingTrx){
+        const idx = list.findIndex(x=>x.id===editingTrx);
+        list[idx] = {...list[idx], customerId, jenis, jumlah, keterangan};
+      } else {
+        const id = (list.at(-1)?.id||0)+1;
+        list.push({id, customerId, jenis, jumlah, keterangan, createdAt: nowISO()});
+      }
+      DB.saveTransactions(list);
+      closeModal('modalTransaksi'); renderTransaksi(); renderDashboard();
+    };
+
+    function populateCustomerSelect(){
+      const sel = $('#t_customer'); sel.innerHTML = '<option value="">- pilih -</option>' + DB.customers().map(c=>`<option value="${c.id}">${c.nama}</option>`).join('');
+    }
+
+    /* ===================== Export CSV ===================== */
+    function exportCSV(){
+      const trx = DB.transactions();
+      const cust = DB.customers();
+      const rows = [['ID','Nasabah','Jenis','Jumlah','Keterangan','Tanggal']];
+      trx.forEach(t=>{
+        const c = cust.find(x=>x.id===t.customerId);
+        rows.push([t.id, c?.nama||'', t.jenis, t.jumlah, t.keterangan||'', new Date(t.createdAt).toLocaleString('id-ID')]);
+      });
+      const csv = rows.map(r=> r.map(v=>`"${String(v).replaceAll('"','""')}"`).join(',')).join('\n');
+      const blob = new Blob(["\ufeff"+csv], {type:'text/csv;charset=utf-8;'}); // BOM for Excel
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `transaksi_brilink_${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    /* ===================== Modal Helpers ===================== */
+    function openModal(id){ $('#'+id).classList.add('open'); }
+    function closeModal(id){ $('#'+id).classList.remove('open'); }
+    $$('[data-close]').forEach(b=> b.onclick = ()=> closeModal(b.dataset.close));
+
+    /* ===================== Events ===================== */
+    $('#btnLogin').onclick = ()=>{
+      const ok = Auth.login($('#email').value.trim(), $('#password').value);
+      if(!ok) return alert('Email atau password salah');
+      enterApp();
+    };
+    $('#btnLogout').onclick = ()=>{ Auth.logout(); location.reload(); };
+    $('#btnExport').onclick = exportCSV;
+    $$('.tab[data-view]').forEach(t=> t.onclick = ()=> Views.show(t.dataset.view));
+
+    $('#searchNasabah').oninput = renderNasabah;
+    $('#filterJenis').onchange = renderTransaksi;
+    $('#searchTransaksi').oninput = renderTransaksi;
+
+    /* ===================== Boot ===================== */
+    function enterApp(){
+      $('#auth').style.display='none';
+      $('#app').style.display='block';
+      const me = Auth.me();
+      $('#userInfo').textContent = me? `${me.name} • ${me.email}` : '';
+      Views.show(location.hash.replace('#','')||'dashboard');
+    }
+
+    DB.bootstrap();
+    $('#year').textContent = new Date().getFullYear();
+
+    if(Auth.me()) enterApp();
+  </script>
+</body>
+</html>
